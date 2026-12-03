@@ -3,13 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tablero académico</title>
+  <title>Mi tablero académico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
   <header>
-    <h1>Tablero académico</h1>
+    <h1>Mi tablero académico</h1>
     <div class="acciones">
+      <button id="btn-ayuda" type="button">Ayuda</button>
       <button id="btn-exportar" type="button">Exportar</button>
       <label class="boton">Importar
         <input type="file" id="archivo-importar" accept=".json" hidden>
@@ -20,24 +23,26 @@
   <main>
     <section class="formularios">
       <form id="form-materia">
-        <h2>Agregar materia</h2>
+        <h2>🌷 Nueva materia</h2>
         <input id="materia-nombre" placeholder="Nombre de la materia" required>
         <input id="materia-minima" type="number" min="0" max="100" placeholder="Nota mínima para aprobar" required>
+        <p class="ayuda">Pon los porcentajes que dio el profesor. Deben sumar 100.</p>
+        <div class="cat-encabezado"><span></span><small>Porcentaje</small><small>Cantidad</small></div>
+        <div class="cat" data-tipo="parcial"><label>Parciales</label><input type="number" class="peso" min="0" max="100" value="0"><input type="number" class="cant" min="1" value="1"></div>
+        <div class="cat" data-tipo="tarea"><label>Tareas</label><input type="number" class="peso" min="0" max="100" value="0"><input type="number" class="cant" min="1" value="1"></div>
+        <div class="cat" data-tipo="proyecto"><label>Proyectos</label><input type="number" class="peso" min="0" max="100" value="0"><input type="number" class="cant" min="1" value="1"></div>
+        <div class="cat" data-tipo="quiz"><label>Quices</label><input type="number" class="peso" min="0" max="100" value="0"><input type="number" class="cant" min="1" value="1"></div>
+        <p id="suma-pesos" class="suma">Suma: 0%</p>
         <button type="submit">Agregar materia</button>
       </form>
 
       <form id="form-actividad">
-        <h2>Agregar actividad</h2>
+        <h2>🎀 Nueva actividad</h2>
         <select id="actividad-materia" required></select>
         <input id="actividad-nombre" placeholder="Nombre de la actividad" required>
-        <select id="actividad-tipo">
-          <option value="tarea">Tarea</option>
-          <option value="parcial">Parcial</option>
-          <option value="proyecto">Proyecto</option>
-          <option value="quiz">Quiz</option>
-        </select>
+        <select id="actividad-tipo" required></select>
+        <p id="info-peso" class="ayuda"></p>
         <input id="actividad-entrega" type="date" required>
-        <input id="actividad-peso" type="number" min="1" max="100" placeholder="Peso en porcentaje" required>
         <select id="actividad-estado">
           <option value="pendiente">Pendiente</option>
           <option value="entregada">Entregada</option>
@@ -49,15 +54,33 @@
     </section>
 
     <section>
-      <h2>Pendientes por fecha</h2>
+      <h2>🌸 Pendientes por fecha</h2>
       <div id="lista-pendientes"></div>
     </section>
 
     <section>
-      <h2>Resumen por materia</h2>
+      <h2>💖 Resumen por materia</h2>
       <div id="resumen-materias"></div>
     </section>
   </main>
+
+  <div id="modal-ayuda" class="modal" hidden>
+    <div class="modal-caja">
+      <h2>🎀 Bienvenida a tu tablero</h2>
+      <ol>
+        <li>Crea tu materia con su nombre, la nota mínima para aprobar y los porcentajes que dio el profesor. Indica también cuántas actividades de cada tipo habrá. Los porcentajes deben sumar 100.</li>
+        <li>Agrega tus actividades eligiendo la materia, el tipo, la fecha de entrega y el estado. El valor de cada una se calcula solo.</li>
+        <li>En Pendientes por fecha ves lo próximo primero. Rojo significa que vence en menos de 48 horas, amarillo que vence esta semana, verde que hay tiempo y azul que ya la entregaste.</li>
+        <li>Cuando entregues algo pulsa Entregada, y cuando te den la nota pulsa Calificar y escríbela.</li>
+        <li>En Resumen por materia ves cuánto llevas acumulado y qué nota necesitas en lo que queda para aprobar.</li>
+        <li>Tus datos se guardan en este navegador. Pulsa Exportar seguido para tener un respaldo, y usa Importar para recuperarlo.</li>
+      </ol>
+      <label class="no-mostrar">
+        <input type="checkbox" id="no-mostrar"> No volver a mostrar al entrar
+      </label>
+      <button id="cerrar-ayuda" type="button">Entendido</button>
+    </div>
+  </div>
 
   <script src="js/datos.js"></script>
   <script src="js/calculos.js"></script>

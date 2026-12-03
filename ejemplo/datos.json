@@ -1,11 +1,21 @@
 {
   "materias": [
-    { "id": 1, "nombre": "Gestión de Sistemas Operativos II", "notaMinima": 71 }
+    {
+      "id": 1,
+      "nombre": "Gestión de Sistemas Operativos II",
+      "notaMinima": 71,
+      "categorias": [
+        { "tipo": "parcial", "peso": 40, "cantidad": 2 },
+        { "tipo": "tarea", "peso": 20, "cantidad": 4 },
+        { "tipo": "proyecto", "peso": 30, "cantidad": 1 },
+        { "tipo": "quiz", "peso": 10, "cantidad": 2 }
+      ]
+    }
   ],
   "actividades": [
     { "id": 1, "materiaId": 1, "nombre": "Parcial 1", "tipo": "parcial",
-      "entrega": "2026-12-10", "peso": 30, "nota": 85, "estado": "calificada" },
+      "entrega": "2026-12-10", "nota": 85, "estado": "calificada" },
     { "id": 2, "materiaId": 1, "nombre": "Proyecto final", "tipo": "proyecto",
-      "entrega": "2026-12-15", "peso": 40, "nota": null, "estado": "pendiente" }
+      "entrega": "2026-12-15", "nota": null, "estado": "pendiente" }
   ]
 }
