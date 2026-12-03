@@ -1,0 +1,86 @@
+* { box-sizing: border-box; }
+
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  background: #f4f6f8;
+  color: #1f2933;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background: #1f3a5f;
+  color: white;
+}
+
+h1 { margin: 0; font-size: 1.5rem; }
+
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 1rem;
+  display: grid;
+  gap: 1.5rem;
+}
+
+.formularios {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+form, .tarjeta, .fila {
+  background: white;
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+form { display: grid; gap: 0.6rem; align-content: start; }
+
+input, select, button, .boton {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid #c5ccd3;
+  border-radius: 6px;
+}
+
+button, .boton {
+  background: #1f3a5f;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover, .boton:hover { background: #2c5282; }
+
+.acciones { display: flex; gap: 0.5rem; }
+
+.fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+  border-left: 6px solid #c5ccd3;
+}
+
+.fila span { display: block; font-size: 0.9rem; color: #52606d; }
+.botones { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+#resumen-materias {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.tarjeta { border-left: 6px solid #c5ccd3; }
+.tarjeta h3 { margin-top: 0; }
+
+.rojo { border-left-color: #d64545; background: #fdeeee; }
+.amarillo { border-left-color: #e6a700; background: #fff8e1; }
+.verde { border-left-color: #2f9e44; background: #edf8ef; }
+.entregada { border-left-color: #3b82c4; background: #eef5fc; }

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tablero académico</title>
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header>
+    <h1>Tablero académico</h1>
+    <div class="acciones">
+      <button id="btn-exportar" type="button">Exportar</button>
+      <label class="boton">Importar
+        <input type="file" id="archivo-importar" accept=".json" hidden>
+      </label>
+    </div>
+  </header>
+
+  <main>
+    <section class="formularios">
+      <form id="form-materia">
+        <h2>Agregar materia</h2>
+        <input id="materia-nombre" placeholder="Nombre de la materia" required>
+        <input id="materia-minima" type="number" min="0" max="100" placeholder="Nota mínima para aprobar" required>
+        <button type="submit">Agregar materia</button>
+      </form>
+
+      <form id="form-actividad">
+        <h2>Agregar actividad</h2>
+        <select id="actividad-materia" required></select>
+        <input id="actividad-nombre" placeholder="Nombre de la actividad" required>
+        <select id="actividad-tipo">
+          <option value="tarea">Tarea</option>
+          <option value="parcial">Parcial</option>
+          <option value="proyecto">Proyecto</option>
+          <option value="quiz">Quiz</option>
+        </select>
+        <input id="actividad-entrega" type="date" required>
+        <input id="actividad-peso" type="number" min="1" max="100" placeholder="Peso en porcentaje" required>
+        <select id="actividad-estado">
+          <option value="pendiente">Pendiente</option>
+          <option value="entregada">Entregada</option>
+          <option value="calificada">Calificada</option>
+        </select>
+        <input id="actividad-nota" type="number" min="0" max="100" placeholder="Nota obtenida, solo si está calificada">
+        <button type="submit">Agregar actividad</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Pendientes por fecha</h2>
+      <div id="lista-pendientes"></div>
+    </section>
+
+    <section>
+      <h2>Resumen por materia</h2>
+      <div id="resumen-materias"></div>
+    </section>
+  </main>
+
+  <script src="js/datos.js"></script>
+  <script src="js/calculos.js"></script>
+  <script src="js/interfaz.js"></script>
+</body>
+</html>

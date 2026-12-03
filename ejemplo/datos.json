@@ -1,0 +1,11 @@
+{
+  "materias": [
+    { "id": 1, "nombre": "Gestión de Sistemas Operativos II", "notaMinima": 71 }
+  ],
+  "actividades": [
+    { "id": 1, "materiaId": 1, "nombre": "Parcial 1", "tipo": "parcial",
+      "entrega": "2026-12-10", "peso": 30, "nota": 85, "estado": "calificada" },
+    { "id": 2, "materiaId": 1, "nombre": "Proyecto final", "tipo": "proyecto",
+      "entrega": "2026-12-15", "peso": 40, "nota": null, "estado": "pendiente" }
+  ]
+}
