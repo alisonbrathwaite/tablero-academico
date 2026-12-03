@@ -1,29 +1,40 @@
-function pesoActividad(materia, actividad) {
-  if (!materia || !materia.categorias) return actividad.peso || 0;
-  const cat = materia.categorias.find(c => c.tipo === actividad.tipo);
-  return cat && cat.cantidad ? cat.peso / cat.cantidad : 0;
+function categoriaDe(materia, tipo) {
+  return materia && materia.categorias ? materia.categorias.find(c => c.tipo === tipo) : null;
 }
 
 function resumenMateria(materia, actividades) {
   const propias = actividades.filter(a => a.materiaId === materia.id);
-  const calificadas = propias.filter(a => a.estado === "calificada");
+  let acumulado = 0;
+  let pesoEvaluado = 0;
 
-  const acumulado = calificadas.reduce((s, a) => s + (a.nota * pesoActividad(materia, a)) / 100, 0);
-  const pesoEvaluado = calificadas.reduce((s, a) => s + pesoActividad(materia, a), 0);
-  const pesoRestante = 100 - pesoEvaluado;
+  (materia.categorias || []).forEach(cat => {
+    const calificadas = propias.filter(a => a.tipo === cat.tipo && a.estado === "calificada");
+    if (!calificadas.length) return;
+    const suma = calificadas.reduce((s, a) => s + a.nota, 0);
 
+    if (cat.tipo === "parcial") {
+      acumulado += (suma / cat.cantidad) * cat.peso / 100;
+      pesoEvaluado += cat.peso * calificadas.length / cat.cantidad;
+    } else {
+      acumulado += (suma / calificadas.length) * cat.peso / 100;
+      pesoEvaluado += cat.peso;
+    }
+  });
+
+  const pesoRestante = Math.max(0, 100 - pesoEvaluado);
   let notaNecesaria = null;
-  if (pesoRestante > 0) {
+  if (pesoRestante > 0.0001) {
     notaNecesaria = ((materia.notaMinima - acumulado) / pesoRestante) * 100;
   }
 
   return {
     pendientes: propias.filter(a => a.estado === "pendiente").length,
     entregadas: propias.filter(a => a.estado === "entregada").length,
-    calificadas: calificadas.length,
+    calificadas: propias.filter(a => a.estado === "calificada").length,
     acumulado,
     pesoEvaluado,
     pesoRestante,
+    promedio: pesoEvaluado > 0 ? (acumulado / pesoEvaluado) * 100 : null,
     notaNecesaria,
     enRiesgo: notaNecesaria !== null && notaNecesaria > 100
   };

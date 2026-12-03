@@ -1,6 +1,8 @@
 let datos = cargar();
 
-const NOMBRES = { parcial: "Parcial", tarea: "Tarea", proyecto: "Proyecto", quiz: "Quiz" };
+const NOMBRES = { parcial: "Parcial", tarea: "Tarea", proyecto: "Proyecto final", semestral: "Semestral" };
+const PLURALES = { parcial: "Parciales", tarea: "Tareas", proyecto: "Proyecto final", semestral: "Semestral" };
+const nombreTipo = t => NOMBRES[t] || t;
 
 function guardarYPintar() {
   guardar(datos);
@@ -20,6 +22,14 @@ function escapar(texto) {
 function materiaSeleccionada() {
   const id = Number(document.getElementById("actividad-materia").value);
   return datos.materias.find(m => m.id === id);
+}
+
+function textoPeso(materia, actividad) {
+  const cat = categoriaDe(materia, actividad.tipo);
+  if (!cat) return "";
+  if (cat.tipo === "parcial") return `${(cat.peso / cat.cantidad).toFixed(1)}%`;
+  if (cat.tipo === "tarea") return `promedio de tareas, ${cat.peso}% en total`;
+  return `${cat.peso}%`;
 }
 
 function pintar() {
@@ -44,7 +54,7 @@ function pintarSelectTipos() {
   const actual = select.value;
   const categorias = materia && materia.categorias ? materia.categorias : [];
   select.innerHTML = categorias.length
-    ? categorias.map(c => `<option value="${c.tipo}">${NOMBRES[c.tipo]}</option>`).join("")
+    ? categorias.map(c => `<option value="${c.tipo}">${nombreTipo(c.tipo)}</option>`).join("")
     : `<option value="">Sin tipos disponibles</option>`;
   if (actual) select.value = actual;
   pintarInfoPeso();
@@ -52,12 +62,15 @@ function pintarSelectTipos() {
 
 function pintarInfoPeso() {
   const info = document.getElementById("info-peso");
-  const materia = materiaSeleccionada();
-  const tipo = document.getElementById("actividad-tipo").value;
-  const cat = materia && materia.categorias ? materia.categorias.find(c => c.tipo === tipo) : null;
-  info.textContent = cat
-    ? `Cada una vale ${(cat.peso / cat.cantidad).toFixed(1)}% y hay ${cat.cantidad} en total.`
-    : "";
+  const cat = categoriaDe(materiaSeleccionada(), document.getElementById("actividad-tipo").value);
+  if (!cat) { info.textContent = ""; return; }
+  if (cat.tipo === "parcial") {
+    info.textContent = `Cada parcial vale ${(cat.peso / cat.cantidad).toFixed(1)}%. Van ${cat.cantidad} en total.`;
+  } else if (cat.tipo === "tarea") {
+    info.textContent = `Las tareas valen ${cat.peso}% en total y se promedian.`;
+  } else {
+    info.textContent = `Vale ${cat.peso}%.`;
+  }
 }
 
 function pintarPendientes() {
@@ -67,19 +80,18 @@ function pintarPendientes() {
     .sort((a, b) => new Date(a.entrega) - new Date(b.entrega));
 
   if (!pendientes.length) {
-    contenedor.innerHTML = "<p>No tienes actividades pendientes ✨</p>";
+    contenedor.innerHTML = "<p>No tienes nada pendiente. Hora de un cafecito ☕</p>";
     return;
   }
 
   contenedor.innerHTML = pendientes.map(a => {
     const materia = datos.materias.find(m => m.id === a.materiaId);
     const clase = a.estado === "pendiente" ? urgencia(a.entrega) : "entregada";
-    const peso = pesoActividad(materia, a);
     return `
       <div class="fila ${clase}">
         <div>
           <strong>${escapar(a.nombre)}</strong>
-          <span>${materia ? escapar(materia.nombre) : "Materia eliminada"} · ${NOMBRES[a.tipo]} · ${peso.toFixed(1)}%</span>
+          <span>${materia ? escapar(materia.nombre) : "Materia eliminada"} · ${nombreTipo(a.tipo)} · ${textoPeso(materia, a)}</span>
           <span>Entrega: ${a.entrega} · Estado: ${a.estado}</span>
         </div>
         <div class="botones">
@@ -95,7 +107,7 @@ function pintarResumen() {
   const contenedor = document.getElementById("resumen-materias");
 
   if (!datos.materias.length) {
-    contenedor.innerHTML = "<p>Aún no hay materias 🌷</p>";
+    contenedor.innerHTML = "<p>Aún no hay materias 🍂</p>";
     return;
   }
 
@@ -117,19 +129,25 @@ function pintarResumen() {
     }
 
     const distribucion = (m.categorias || [])
-      .map(c => `${NOMBRES[c.tipo]} ${c.peso}%`)
+      .map(c => `${PLURALES[c.tipo] || c.tipo} ${c.peso}%`)
       .join(" · ");
+    const tieneParciales = !!categoriaDe(m, "parcial");
+    const cat = categoriaDe(m, "parcial");
 
     return `
       <div class="tarjeta ${clase}">
         <h3>${escapar(m.nombre)}</h3>
-        <p class="ayuda">${distribucion}</p>
+        <p class="ayuda">${distribucion}${cat ? ` · ${cat.cantidad} parciales` : ""}</p>
         <p>Nota mínima: ${m.notaMinima}</p>
         <p>Pendientes: ${r.pendientes} · Entregadas: ${r.entregadas} · Calificadas: ${r.calificadas}</p>
-        <div class="barra"><div style="width:${r.pesoEvaluado}%"></div></div>
-        <p>Acumulado: ${r.acumulado.toFixed(1)} · Evaluado: ${r.pesoEvaluado.toFixed(1)}%</p>
+        <div class="barra"><div style="width:${Math.min(100, r.pesoEvaluado)}%"></div></div>
+        <p>Evaluado: ${r.pesoEvaluado.toFixed(1)}% · Acumulado: ${r.acumulado.toFixed(1)}</p>
+        <p>Promedio actual: ${r.promedio === null ? "sin notas aún" : r.promedio.toFixed(1)}</p>
         <p><strong>${mensaje}</strong></p>
-        <button class="suave" data-accion="borrar-materia" data-id="${m.id}">Borrar materia</button>
+        <div class="botones">
+          ${tieneParciales ? `<button data-accion="ajustar-parciales" data-id="${m.id}">Ajustar parciales</button>` : ""}
+          <button class="suave" data-accion="borrar-materia" data-id="${m.id}">Borrar materia</button>
+        </div>
       </div>`;
   }).join("");
 }
@@ -139,7 +157,7 @@ function actualizarSuma() {
   document.querySelectorAll("#form-materia .cat .peso").forEach(i => suma += Number(i.value) || 0);
   const etiqueta = document.getElementById("suma-pesos");
   etiqueta.textContent = `Suma: ${suma}%`;
-  etiqueta.classList.toggle("suma-ok", suma === 100);
+  etiqueta.classList.toggle("suma-ok", Math.round(suma * 100) / 100 === 100);
 }
 
 document.getElementById("form-materia").addEventListener("input", actualizarSuma);
@@ -151,12 +169,16 @@ document.getElementById("form-materia").addEventListener("submit", e => {
 
   document.querySelectorAll("#form-materia .cat").forEach(fila => {
     const peso = Number(fila.querySelector(".peso").value) || 0;
-    const cantidad = Math.max(1, Number(fila.querySelector(".cant").value) || 1);
     suma += peso;
-    if (peso > 0) categorias.push({ tipo: fila.dataset.tipo, peso, cantidad });
+    if (peso <= 0) return;
+    const categoria = { tipo: fila.dataset.tipo, peso };
+    if (fila.dataset.tipo === "parcial") {
+      categoria.cantidad = Math.max(1, Math.floor(Number(fila.querySelector(".cant").value) || 1));
+    }
+    categorias.push(categoria);
   });
 
-  if (suma !== 100) {
+  if (Math.round(suma * 100) / 100 !== 100) {
     alert(`Los porcentajes suman ${suma}% y deben sumar 100%.`);
     return;
   }
@@ -191,10 +213,15 @@ document.getElementById("form-actividad").addEventListener("submit", e => {
     return;
   }
 
-  const cat = materia.categorias.find(c => c.tipo === tipo);
+  const cat = categoriaDe(materia, tipo);
   const existentes = datos.actividades.filter(a => a.materiaId === materia.id && a.tipo === tipo).length;
-  if (existentes >= cat.cantidad) {
-    alert(`Ya registraste las ${cat.cantidad} actividades de este tipo en esta materia.`);
+
+  if (tipo === "parcial" && existentes >= cat.cantidad) {
+    alert(`Ya registraste los ${cat.cantidad} parciales. Si hubo más, ajusta la cantidad en la tarjeta de la materia.`);
+    return;
+  }
+  if ((tipo === "proyecto" || tipo === "semestral") && existentes >= 1) {
+    alert(`Esta materia ya tiene su ${nombreTipo(tipo).toLowerCase()}.`);
     return;
   }
 
@@ -215,26 +242,43 @@ document.addEventListener("click", e => {
   const boton = e.target.closest("button[data-accion]");
   if (!boton) return;
   const id = Number(boton.dataset.id);
+  const accion = boton.dataset.accion;
 
-  if (boton.dataset.accion === "entregar") {
+  if (accion === "entregar") {
     datos.actividades.find(a => a.id === id).estado = "entregada";
   }
 
-  if (boton.dataset.accion === "calificar") {
+  if (accion === "calificar") {
     const texto = prompt("¿Qué nota obtuviste, de 0 a 100?");
-    const nota = Number(texto);
-    if (texto === null || texto.trim() === "" || isNaN(nota) || nota < 0 || nota > 100) return;
+    if (texto === null || texto.trim() === "") return;
+    const nota = Number(texto.replace(",", "."));
+    if (isNaN(nota) || nota < 0 || nota > 100) return;
     const actividad = datos.actividades.find(a => a.id === id);
     actividad.nota = nota;
     actividad.estado = "calificada";
   }
 
-  if (boton.dataset.accion === "borrar-actividad") {
+  if (accion === "ajustar-parciales") {
+    const materia = datos.materias.find(m => m.id === id);
+    const cat = categoriaDe(materia, "parcial");
+    const hechos = datos.actividades.filter(a => a.materiaId === id && a.tipo === "parcial").length;
+    const minimo = Math.max(1, hechos);
+    const texto = prompt(`¿Cuántos parciales habrá en total? Ahora son ${cat.cantidad}.`);
+    if (texto === null) return;
+    const n = Number(texto);
+    if (!Number.isInteger(n) || n < minimo) {
+      alert(`Escribe un número entero de ${minimo} en adelante.`);
+      return;
+    }
+    cat.cantidad = n;
+  }
+
+  if (accion === "borrar-actividad") {
     if (!confirm("¿Borrar esta actividad?")) return;
     datos.actividades = datos.actividades.filter(a => a.id !== id);
   }
 
-  if (boton.dataset.accion === "borrar-materia") {
+  if (accion === "borrar-materia") {
     if (!confirm("Se borrará la materia y todas sus actividades. ¿Continuar?")) return;
     datos.materias = datos.materias.filter(m => m.id !== id);
     datos.actividades = datos.actividades.filter(a => a.materiaId !== id);
