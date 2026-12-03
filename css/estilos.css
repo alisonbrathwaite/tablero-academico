@@ -219,3 +219,38 @@ footer { text-align: center; padding: 1.5rem; color: var(--cafe-medio); font-sty
 
 .no-mostrar { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--suave); }
 .no-mostrar input { padding: 0; }
+
+.panel {
+  display: grid;
+  gap: 0.6rem;
+  background: rgba(255, 246, 232, 0.95);
+  border-radius: 22px;
+  padding: 1.3rem;
+  box-shadow: 0 8px 22px rgba(74, 44, 26, 0.18);
+  outline: 2px dashed var(--borde);
+  outline-offset: -9px;
+}
+
+.panel p { margin: 0.2rem 0; }
+
+.dias { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; }
+.dias label { display: flex; align-items: center; gap: 0.3rem; font-size: 0.9rem; }
+.dias input { padding: 0; width: auto; }
+
+.campo { display: grid; gap: 0.25rem; font-size: 0.9rem; color: var(--suave); }
+
+#seccion-asistencia[hidden] { display: none; }
+
+.clases { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.4rem; }
+
+button.clase {
+  background: #fffdf8;
+  color: var(--texto);
+  border: 2px solid var(--borde);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.35rem 0.6rem;
+}
+button.clase.asistio { background: #eff2dc; border-color: var(--oliva); }
+button.clase.falto { background: #fbe9e4; border-color: var(--arce); }
+button.clase.sin-clase { background: #ece4d9; color: var(--suave); text-decoration: line-through; }

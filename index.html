@@ -40,13 +40,30 @@
         <h2>🍂 Nueva materia</h2>
         <input id="materia-nombre" placeholder="Nombre de la materia" required>
         <input id="materia-minima" type="number" min="0" max="100" step="any" placeholder="Nota mínima para aprobar" required>
-        <p class="ayuda">Escribe los porcentajes que dio el profesor. Si no hay proyecto final, déjalo en 0. La cantidad es solo de parciales. Todo debe sumar 100.</p>
+        <p class="ayuda">Escribe los porcentajes que dio el profesor. Si algo no aplica, como el proyecto final o la asistencia, déjalo en 0. La cantidad es solo de parciales. Todo debe sumar 100.</p>
         <div class="cat-encabezado"><span></span><small>Porcentaje</small><small>Cantidad</small></div>
         <div class="cat" data-tipo="parcial"><label>Parciales</label><input type="number" class="peso" min="0" max="100" step="any" placeholder="0"><input type="number" class="cant" min="1" placeholder="1"></div>
         <div class="cat" data-tipo="tarea"><label>Tareas</label><input type="number" class="peso" min="0" max="100" step="any" placeholder="0"><span class="sin-cant">sin cantidad</span></div>
         <div class="cat" data-tipo="proyecto"><label>Proyecto final</label><input type="number" class="peso" min="0" max="100" step="any" placeholder="0"><span class="sin-cant">opcional</span></div>
         <div class="cat" data-tipo="semestral"><label>Semestral</label><input type="number" class="peso" min="0" max="100" step="any" placeholder="0"><span class="sin-cant">una sola</span></div>
+        <div class="cat" data-tipo="asistencia"><label>Asistencia</label><input type="number" class="peso" min="0" max="100" step="any" placeholder="0"><span class="sin-cant">según horario</span></div>
         <p id="suma-pesos" class="suma">Suma: 0%</p>
+
+        <p class="ayuda">Horario de clases. Es obligatorio si la materia tiene asistencia y opcional si solo quieres llevar el control.</p>
+        <div class="dias">
+          <label><input type="checkbox" class="dia" value="1"> Lun</label>
+          <label><input type="checkbox" class="dia" value="2"> Mar</label>
+          <label><input type="checkbox" class="dia" value="3"> Mié</label>
+          <label><input type="checkbox" class="dia" value="4"> Jue</label>
+          <label><input type="checkbox" class="dia" value="5"> Vie</label>
+          <label><input type="checkbox" class="dia" value="6"> Sáb</label>
+          <label><input type="checkbox" class="dia" value="0"> Dom</label>
+        </div>
+        <label class="campo">Primer día de clases
+          <input id="horario-inicio" type="date">
+        </label>
+        <input id="horario-semanas" type="number" min="1" max="52" placeholder="Semanas de clase del semestre">
+
         <button type="submit">Agregar materia</button>
       </form>
 
@@ -72,6 +89,16 @@
       <div id="lista-pendientes"></div>
     </section>
 
+    <section id="seccion-asistencia" hidden>
+      <h2>🍃 Control de asistencia</h2>
+      <div class="panel">
+        <select id="asistencia-materia"></select>
+        <div id="asistencia-resumen"></div>
+        <p class="ayuda">Toca cada clase para cambiar su estado: pendiente, asistí, falté y sin clase.</p>
+        <div id="asistencia-clases" class="clases"></div>
+      </div>
+    </section>
+
     <section>
       <h2>🍁 Resumen por materia</h2>
       <div id="resumen-materias"></div>
@@ -84,10 +111,11 @@
     <div class="modal-caja">
       <h2>☕ Bienvenida a tu café de estudio</h2>
       <ol>
-        <li>Crea tu materia con su nombre, la nota mínima para aprobar y los porcentajes que dio el profesor para parciales, tareas, proyecto final y semestral. Si no hay proyecto final, déjalo en 0. Indica cuántos parciales dijo el profesor y, si al final se hacen menos, usa el botón Ajustar parciales en la tarjeta de la materia. Todo debe sumar 100.</li>
+        <li>Crea tu materia con su nombre, la nota mínima para aprobar y los porcentajes que dio el profesor para parciales, tareas, proyecto final, semestral y asistencia. Lo que no aplique, déjalo en 0. Indica cuántos parciales dijo el profesor y, si al final se hacen menos, usa el botón Ajustar parciales en la tarjeta de la materia. Todo debe sumar 100.</li>
+        <li>Si la materia tiene asistencia, marca los días de clase, el primer día y las semanas del semestre. El tablero calcula cuántas clases son en total.</li>
         <li>Agrega tus actividades eligiendo la materia, el tipo, la fecha de entrega y el estado. No necesitas saber cuántas tareas habrá, porque se promedian entre ellas.</li>
         <li>En Pendientes por fecha ves lo próximo primero. Rojo significa que vence en menos de 48 horas, amarillo que vence esta semana, verde que hay tiempo y azul que ya la entregaste.</li>
-        <li>Cuando entregues algo pulsa Entregada, y cuando te den la nota pulsa Calificar y escríbela.</li>
+        <li>En Control de asistencia toca cada clase para marcarla como asistí, falté o sin clase. Con el botón de marcar pasadas ahorras tiempo y luego solo corriges tus faltas.</li>
         <li>En Resumen por materia ves tu promedio actual, cuánto llevas acumulado y qué nota necesitas en lo que queda para aprobar.</li>
         <li>Tus datos se guardan en este navegador. Pulsa Exportar seguido para tener un respaldo y usa Importar para recuperarlo.</li>
       </ol>
