@@ -28,9 +28,6 @@
     <div class="acciones">
       <button id="btn-ayuda" type="button">Ayuda</button>
       <button id="btn-exportar" type="button">Exportar</button>
-      <label class="boton">Importar
-        <input type="file" id="archivo-importar" accept=".json" hidden>
-      </label>
     </div>
   </header>
 
@@ -117,7 +114,7 @@
         <li>En Pendientes por fecha ves lo próximo primero. Rojo significa que vence en menos de 48 horas, amarillo que vence esta semana, verde que hay tiempo y azul que ya la entregaste.</li>
         <li>En Control de asistencia toca cada clase para marcarla como asistí, falté o sin clase. Con el botón de marcar pasadas ahorras tiempo y luego solo corriges tus faltas.</li>
         <li>En Resumen por materia ves tu promedio actual, cuánto llevas acumulado y qué nota necesitas en lo que queda para aprobar.</li>
-        <li>Tus datos se guardan en este navegador. Pulsa Exportar seguido para tener un respaldo y usa Importar para recuperarlo.</li>
+        <li>Tus datos se guardan en la base de datos del servidor. Pulsa Exportar para descargar un respaldo.<li></li>
       </ol>
       <label class="no-mostrar">
         <input type="checkbox" id="no-mostrar"> No volver a mostrar al entrar
@@ -127,7 +124,6 @@
   </div>
 
   <script src="js/datos.js"></script>
-  <script src="js/calculos.js"></script>
   <script src="js/interfaz.js"></script>
 </body>
 </html>

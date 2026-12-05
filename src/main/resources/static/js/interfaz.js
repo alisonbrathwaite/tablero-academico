@@ -1,16 +1,29 @@
-let datos = cargar();
+let datos = { materias: [], actividades: [], resumenes: [] };
 
 const NOMBRES = { parcial: "Parcial", tarea: "Tarea", proyecto: "Proyecto final", semestral: "Semestral", asistencia: "Asistencia" };
 const PLURALES = { parcial: "Parciales", tarea: "Tareas", proyecto: "Proyecto final", semestral: "Semestral", asistencia: "Asistencia" };
 const nombreTipo = t => NOMBRES[t] || t;
 
-function guardarYPintar() {
-  guardar(datos);
+function categoriaDe(materia, tipo) {
+  return materia && materia.categorias ? materia.categorias.find(c => c.tipo === tipo) : null;
+}
+
+function resumenDe(materia) {
+  return datos.resumenes.find(r => r.materiaId === materia.id);
+}
+
+async function recargar() {
+  datos = await api.datos();
   pintar();
 }
 
-function siguienteId(lista) {
-  return lista.length ? Math.max(...lista.map(x => x.id)) + 1 : 1;
+async function ejecutar(accion) {
+  try {
+    await accion();
+    await recargar();
+  } catch (e) {
+    alert(e.message);
+  }
 }
 
 function escapar(texto) {
@@ -92,7 +105,7 @@ function pintarPendientes() {
 
   contenedor.innerHTML = pendientes.map(a => {
     const materia = datos.materias.find(m => m.id === a.materiaId);
-    const clase = a.estado === "pendiente" ? urgencia(a.entrega) : "entregada";
+    const clase = a.estado === "pendiente" ? a.urgencia : "entregada";
     return `
       <div class="fila ${clase}">
         <div>
@@ -111,7 +124,10 @@ function pintarPendientes() {
 
 function pintarAsistencia() {
   const seccion = document.getElementById("seccion-asistencia");
-  const lista = datos.materias.filter(m => clasesDe(m).length);
+  const lista = datos.materias.filter(m => {
+    const r = resumenDe(m);
+    return r && r.clases.length;
+  });
   seccion.hidden = !lista.length;
   if (!lista.length) return;
 
@@ -121,8 +137,8 @@ function pintarAsistencia() {
   if (actual && lista.some(m => String(m.id) === actual)) select.value = actual;
 
   const materia = lista.find(m => m.id === Number(select.value));
-  const a = resumenAsistencia(materia);
-  const registro = materia.registro || {};
+  const r = resumenDe(materia);
+  const a = r.asistencia;
 
   let texto = `<p><strong>Asististe a ${a.asistidas} de ${a.total} clases</strong> · ${a.porcentaje.toFixed(0)}% de asistencia · Faltas: ${a.faltas} · Sin registrar: ${a.pendientes}</p>`;
   if (a.peso > 0) {
@@ -131,11 +147,10 @@ function pintarAsistencia() {
   texto += `<button class="suave" data-accion="marcar-pasadas" data-id="${materia.id}">Marcar pasadas como asistí</button>`;
   document.getElementById("asistencia-resumen").innerHTML = texto;
 
-  const simbolos = { asistio: "✓ ", falto: "✗ ", "sin-clase": "" };
-  document.getElementById("asistencia-clases").innerHTML = clasesDe(materia).map(f => {
-    const estado = registro[f] || "pendiente";
-    return `<button class="clase ${estado}" data-accion="clase" data-id="${materia.id}" data-fecha="${f}">${simbolos[registro[f]] || ""}${etiquetaFecha(f)}</button>`;
-  }).join("");
+  const simbolos = { asistio: "✓ ", falto: "✗ ", "sin-clase": "", pendiente: "" };
+  document.getElementById("asistencia-clases").innerHTML = r.clases.map(c =>
+    `<button class="clase ${c.estado}" data-accion="clase" data-id="${materia.id}" data-fecha="${c.fecha}" data-estado="${c.estado}">${simbolos[c.estado] || ""}${etiquetaFecha(c.fecha)}</button>`
+  ).join("");
 }
 
 function pintarResumen() {
@@ -147,7 +162,7 @@ function pintarResumen() {
   }
 
   contenedor.innerHTML = datos.materias.map(m => {
-    const r = resumenMateria(m, datos.actividades);
+    const r = resumenDe(m);
     let mensaje;
     let clase = "";
 
@@ -163,11 +178,9 @@ function pintarResumen() {
       mensaje = `Necesitas ${r.notaNecesaria.toFixed(1)} en lo que queda.`;
     }
 
-    const distribucion = (m.categorias || [])
-      .map(c => `${PLURALES[c.tipo] || c.tipo} ${c.peso}%`)
-      .join(" · ");
+    const distribucion = m.categorias.map(c => `${PLURALES[c.tipo] || c.tipo} ${c.peso}%`).join(" · ");
     const parciales = categoriaDe(m, "parcial");
-    const asis = categoriaDe(m, "asistencia") && clasesDe(m).length ? resumenAsistencia(m) : null;
+    const asis = r.asistencia && r.asistencia.peso > 0 ? r.asistencia : null;
 
     return `
       <div class="tarjeta ${clase}">
@@ -200,12 +213,11 @@ document.getElementById("form-materia").addEventListener("input", actualizarSuma
 
 document.getElementById("form-materia").addEventListener("submit", e => {
   e.preventDefault();
+  const form = e.target;
   const categorias = [];
-  let suma = 0;
 
   document.querySelectorAll("#form-materia .cat").forEach(fila => {
     const peso = Number(fila.querySelector(".peso").value) || 0;
-    suma += peso;
     if (peso <= 0) return;
     const categoria = { tipo: fila.dataset.tipo, peso };
     if (fila.dataset.tipo === "parcial") {
@@ -214,36 +226,20 @@ document.getElementById("form-materia").addEventListener("submit", e => {
     categorias.push(categoria);
   });
 
-  if (Math.round(suma * 100) / 100 !== 100) {
-    alert(`Los porcentajes suman ${suma}% y deben sumar 100%.`);
-    return;
-  }
-
-  const dias = [...document.querySelectorAll("#form-materia .dia:checked")].map(i => Number(i.value));
-  const inicio = document.getElementById("horario-inicio").value;
-  const semanas = Math.floor(Number(document.getElementById("horario-semanas").value) || 0);
-  const horario = dias.length && inicio && semanas > 0 ? { dias, inicio, semanas } : null;
-
-  if (categorias.some(c => c.tipo === "asistencia") && !horario) {
-    alert("Para llevar la asistencia necesito los días de clase, el primer día y las semanas del semestre.");
-    return;
-  }
-
   const materia = {
-    id: siguienteId(datos.materias),
     nombre: document.getElementById("materia-nombre").value.trim(),
     notaMinima: Number(document.getElementById("materia-minima").value),
-    categorias
+    categorias,
+    dias: [...document.querySelectorAll("#form-materia .dia:checked")].map(i => Number(i.value)),
+    inicio: document.getElementById("horario-inicio").value || null,
+    semanas: Math.floor(Number(document.getElementById("horario-semanas").value) || 0) || null
   };
-  if (horario) {
-    materia.horario = horario;
-    materia.registro = {};
-  }
 
-  datos.materias.push(materia);
-  e.target.reset();
-  actualizarSuma();
-  guardarYPintar();
+  ejecutar(async () => {
+    await api.crearMateria(materia);
+    form.reset();
+    actualizarSuma();
+  });
 });
 
 document.getElementById("actividad-materia").addEventListener("change", pintarSelectTipos);
@@ -252,43 +248,27 @@ document.getElementById("asistencia-materia").addEventListener("change", pintarA
 
 document.getElementById("form-actividad").addEventListener("submit", e => {
   e.preventDefault();
+  const form = e.target;
   const materia = materiaSeleccionada();
-  const tipo = document.getElementById("actividad-tipo").value;
-  const estado = document.getElementById("actividad-estado").value;
-  const notaTexto = document.getElementById("actividad-nota").value;
-
-  if (!materia || !tipo) {
+  if (!materia) {
     alert("Primero agrega una materia.");
     return;
   }
-  if (estado === "calificada" && notaTexto === "") {
-    alert("Una actividad calificada necesita su nota.");
-    return;
-  }
 
-  const cat = categoriaDe(materia, tipo);
-  const existentes = datos.actividades.filter(a => a.materiaId === materia.id && a.tipo === tipo).length;
-
-  if (tipo === "parcial" && existentes >= cat.cantidad) {
-    alert(`Ya registraste los ${cat.cantidad} parciales. Si hubo más, ajusta la cantidad en la tarjeta de la materia.`);
-    return;
-  }
-  if ((tipo === "proyecto" || tipo === "semestral") && existentes >= 1) {
-    alert(`Esta materia ya tiene su ${nombreTipo(tipo).toLowerCase()}.`);
-    return;
-  }
-
-  datos.actividades.push({
-    id: siguienteId(datos.actividades),
+  const notaTexto = document.getElementById("actividad-nota").value;
+  const actividad = {
     materiaId: materia.id,
     nombre: document.getElementById("actividad-nombre").value.trim(),
-    tipo,
+    tipo: document.getElementById("actividad-tipo").value,
     entrega: document.getElementById("actividad-entrega").value,
-    nota: estado === "calificada" ? Number(notaTexto) : null,
-    estado
+    estado: document.getElementById("actividad-estado").value,
+    nota: notaTexto === "" ? null : Number(notaTexto)
+  };
+
+  ejecutar(async () => {
+    await api.crearActividad(actividad);
+    form.reset();
   });
-  e.target.reset();
-  guardarYPintar();
 });
 
 document.addEventListener("click", e => {
@@ -298,79 +278,47 @@ document.addEventListener("click", e => {
   const accion = boton.dataset.accion;
 
   if (accion === "entregar") {
-    datos.actividades.find(a => a.id === id).estado = "entregada";
+    ejecutar(() => api.cambiarEstado(id, "entregada"));
   }
 
   if (accion === "calificar") {
     const texto = prompt("¿Qué nota obtuviste, de 0 a 100?");
     if (texto === null || texto.trim() === "") return;
     const nota = Number(texto.replace(",", "."));
-    if (isNaN(nota) || nota < 0 || nota > 100) return;
-    const actividad = datos.actividades.find(a => a.id === id);
-    actividad.nota = nota;
-    actividad.estado = "calificada";
+    if (isNaN(nota)) { alert("Escribe un número."); return; }
+    ejecutar(() => api.calificar(id, nota));
   }
 
   if (accion === "ajustar-parciales") {
-    const materia = datos.materias.find(m => m.id === id);
-    const cat = categoriaDe(materia, "parcial");
-    const hechos = datos.actividades.filter(a => a.materiaId === id && a.tipo === "parcial").length;
-    const minimo = Math.max(1, hechos);
+    const cat = categoriaDe(datos.materias.find(m => m.id === id), "parcial");
     const texto = prompt(`¿Cuántos parciales habrá en total? Ahora son ${cat.cantidad}.`);
     if (texto === null) return;
     const n = Number(texto);
-    if (!Number.isInteger(n) || n < minimo) {
-      alert(`Escribe un número entero de ${minimo} en adelante.`);
-      return;
-    }
-    cat.cantidad = n;
+    if (!Number.isInteger(n)) { alert("Escribe un número entero."); return; }
+    ejecutar(() => api.ajustarParciales(id, n));
   }
 
   if (accion === "clase") {
-    const materia = datos.materias.find(m => m.id === id);
-    materia.registro = materia.registro || {};
-    const fecha = boton.dataset.fecha;
-    const siguiente = { "": "asistio", asistio: "falto", falto: "sin-clase", "sin-clase": "" }[materia.registro[fecha] || ""];
-    if (siguiente) materia.registro[fecha] = siguiente;
-    else delete materia.registro[fecha];
+    const siguiente = { pendiente: "asistio", asistio: "falto", falto: "sin-clase", "sin-clase": "pendiente" }[boton.dataset.estado];
+    ejecutar(() => api.marcarClase(id, boton.dataset.fecha, siguiente));
   }
 
   if (accion === "marcar-pasadas") {
-    const materia = datos.materias.find(m => m.id === id);
-    materia.registro = materia.registro || {};
-    const hoy = fechaTexto(new Date());
-    clasesDe(materia).forEach(f => {
-      if (f <= hoy && !materia.registro[f]) materia.registro[f] = "asistio";
-    });
+    ejecutar(() => api.marcarPasadas(id));
   }
 
   if (accion === "borrar-actividad") {
     if (!confirm("¿Borrar esta actividad?")) return;
-    datos.actividades = datos.actividades.filter(a => a.id !== id);
+    ejecutar(() => api.borrarActividad(id));
   }
 
   if (accion === "borrar-materia") {
     if (!confirm("Se borrará la materia y todas sus actividades. ¿Continuar?")) return;
-    datos.materias = datos.materias.filter(m => m.id !== id);
-    datos.actividades = datos.actividades.filter(a => a.materiaId !== id);
+    ejecutar(() => api.borrarMateria(id));
   }
-
-  guardarYPintar();
 });
 
 document.getElementById("btn-exportar").addEventListener("click", () => exportar(datos));
-
-document.getElementById("archivo-importar").addEventListener("change", e => {
-  const archivo = e.target.files[0];
-  if (!archivo) return;
-  importar(archivo, nuevos => {
-    datos = nuevos;
-    guardarYPintar();
-  });
-  e.target.value = "";
-});
-
-pintar();
 
 const modalAyuda = document.getElementById("modal-ayuda");
 const CLAVE_AYUDA = "tablero-ayuda-oculta";
@@ -400,4 +348,5 @@ document.getElementById("cerrar-ayuda").addEventListener("click", cerrarAyuda);
 modalAyuda.addEventListener("click", e => { if (e.target === modalAyuda) cerrarAyuda(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !modalAyuda.hidden) cerrarAyuda(); });
 
+recargar().catch(e => alert(e.message));
 if (!ayudaOculta()) abrirAyuda();
