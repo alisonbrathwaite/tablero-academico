@@ -6,6 +6,12 @@ async function llamar(ruta, opciones) {
     throw new Error("No se pudo conectar con el servidor. Revisa que esté encendido.");
   }
 
+  if (respuesta.status === 401 && !ruta.startsWith("/auth/")) {
+    const error = new Error("Tu sesión terminó. Entra de nuevo.");
+    error.sesion = true;
+    throw error;
+  }
+
   if (!respuesta.ok) {
     let mensaje = "El servidor devolvió un error.";
     try {
@@ -28,6 +34,18 @@ function enviar(metodo, cuerpo) {
 }
 
 const api = {
+  yo: async () => {
+    try {
+      const respuesta = await fetch("/api/auth/yo");
+      return respuesta.ok ? await respuesta.json() : null;
+    } catch {
+      throw new Error("No se pudo conectar con el servidor. Revisa que esté encendido.");
+    }
+  },
+  login: (usuario, clave) => llamar("/auth/login", enviar("POST", { usuario, clave })),
+  registro: (usuario, clave) => llamar("/auth/registro", enviar("POST", { usuario, clave })),
+  salir: () => llamar("/auth/salir", { method: "POST" }),
+
   datos: () => llamar("/datos"),
   crearMateria: materia => llamar("/materias", enviar("POST", materia)),
   borrarMateria: id => llamar(`/materias/${id}`, { method: "DELETE" }),

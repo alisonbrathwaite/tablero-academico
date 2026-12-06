@@ -254,3 +254,51 @@ button.clase {
 button.clase.asistio { background: #eff2dc; border-color: var(--oliva); }
 button.clase.falto { background: #fbe9e4; border-color: var(--arce); }
 button.clase.sin-clase { background: #ece4d9; color: var(--suave); text-decoration: line-through; }
+
+[hidden] { display: none !important; }
+
+.usuario { align-self: center; margin-right: 0.3rem; font-weight: 700; color: var(--latte); }
+
+.login {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background:
+    radial-gradient(circle at 15% 10%, rgba(217, 119, 43, 0.35), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(156, 61, 46, 0.3), transparent 45%),
+    linear-gradient(160deg, #f8ecd9, #efd7b4 55%, #e4c298);
+}
+
+.login-caja {
+  display: grid;
+  gap: 0.8rem;
+  width: 100%;
+  max-width: 400px;
+  padding: 1.8rem;
+  text-align: center;
+  background: rgba(255, 246, 232, 0.97);
+  border-radius: 26px;
+  border-top: 8px solid var(--calabaza);
+  box-shadow: 0 14px 44px rgba(59, 36, 24, 0.35);
+}
+
+.login-caja h2 { margin: 0; }
+.login-caja form { padding: 0; background: none; box-shadow: none; outline: none; text-align: left; }
+
+.pestanas { display: flex; gap: 0.4rem; }
+.pestana { flex: 1; background: var(--latte); color: var(--cafe-medio); }
+.pestana.activa { background: linear-gradient(90deg, var(--caramelo), var(--calabaza)); color: var(--crema); }
+
+.error {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border-radius: 12px;
+  background: #fbe9e4;
+  color: var(--arce);
+  font-weight: 600;
+  font-size: 0.9rem;
+}

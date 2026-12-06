@@ -17,6 +17,7 @@ public class Materia {
 
     private String nombre;
     private double notaMinima;
+    private Long usuarioId;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @OrderColumn
@@ -57,4 +58,7 @@ public class Materia {
     public void setRegistro(Map<String, String> registro) {
         this.registro = registro == null ? new HashMap<>() : registro;
     }
+
+    public Long getUsuarioId() { return usuarioId; }
+    public void setUsuarioId(Long usuarioId) { this.usuarioId = usuarioId; }
 }

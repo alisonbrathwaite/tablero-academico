@@ -25,13 +25,15 @@
         <p class="lema">Un cafecito, tus notas y tus fechas</p>
       </div>
     </div>
-    <div class="acciones">
+    <div class="acciones" id="acciones" hidden>
+      <span id="usuario-actual" class="usuario"></span>
       <button id="btn-ayuda" type="button">Ayuda</button>
       <button id="btn-exportar" type="button">Exportar</button>
+      <button id="btn-salir" type="button">Salir</button>
     </div>
   </header>
 
-  <main>
+  <main id="contenido" hidden>
     <section class="formularios">
       <form id="form-materia">
         <h2>🍂 Nueva materia</h2>
@@ -102,7 +104,25 @@
     </section>
   </main>
 
-  <footer>☕ Un cafecito más y terminas ☕</footer>
+  <footer id="pie" hidden>☕ Un cafecito más y terminas ☕</footer>
+
+  <div id="pantalla-login" class="login" hidden>
+    <div class="login-caja">
+      <h2>☕ Tu café de estudio</h2>
+      <p class="ayuda">Entra para ver tus materias o crea una cuenta nueva.</p>
+      <div class="pestanas">
+        <button type="button" id="tab-entrar" class="pestana activa">Entrar</button>
+        <button type="button" id="tab-registro" class="pestana">Crear cuenta</button>
+      </div>
+      <form id="form-login">
+        <input id="login-usuario" placeholder="Usuario" autocomplete="username" required>
+        <input id="login-clave" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+        <p id="login-ayuda" class="ayuda" hidden>El usuario lleva de 3 a 30 caracteres entre letras, números, punto o guion bajo. La contraseña lleva al menos 8 caracteres.</p>
+        <p id="login-error" class="error" hidden></p>
+        <button type="submit" id="login-enviar">Entrar</button>
+      </form>
+    </div>
+  </div>
 
   <div id="modal-ayuda" class="modal" hidden>
     <div class="modal-caja">
@@ -114,7 +134,7 @@
         <li>En Pendientes por fecha ves lo próximo primero. Rojo significa que vence en menos de 48 horas, amarillo que vence esta semana, verde que hay tiempo y azul que ya la entregaste.</li>
         <li>En Control de asistencia toca cada clase para marcarla como asistí, falté o sin clase. Con el botón de marcar pasadas ahorras tiempo y luego solo corriges tus faltas.</li>
         <li>En Resumen por materia ves tu promedio actual, cuánto llevas acumulado y qué nota necesitas en lo que queda para aprobar.</li>
-        <li>Tus datos se guardan en la base de datos del servidor. Pulsa Exportar para descargar un respaldo.<li></li>
+        <li>Tus datos quedan guardados en tu cuenta, separados de los de otras personas. Pulsa Exportar para descargar un respaldo y Salir cuando termines.</li>
       </ol>
       <label class="no-mostrar">
         <input type="checkbox" id="no-mostrar"> No volver a mostrar al entrar

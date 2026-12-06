@@ -22,7 +22,8 @@ async function ejecutar(accion) {
     await accion();
     await recargar();
   } catch (e) {
-    alert(e.message);
+    if (e.sesion) mostrarLogin(e.message);
+    else alert(e.message);
   }
 }
 
@@ -348,5 +349,75 @@ document.getElementById("cerrar-ayuda").addEventListener("click", cerrarAyuda);
 modalAyuda.addEventListener("click", e => { if (e.target === modalAyuda) cerrarAyuda(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !modalAyuda.hidden) cerrarAyuda(); });
 
-recargar().catch(e => alert(e.message));
-if (!ayudaOculta()) abrirAyuda();
+const pantallaLogin = document.getElementById("pantalla-login");
+let modoRegistro = false;
+
+function mostrarErrorLogin(texto) {
+  const caja = document.getElementById("login-error");
+  caja.textContent = texto;
+  caja.hidden = !texto;
+}
+
+function elegirModo(registro) {
+  modoRegistro = registro;
+  document.getElementById("tab-entrar").classList.toggle("activa", !registro);
+  document.getElementById("tab-registro").classList.toggle("activa", registro);
+  document.getElementById("login-enviar").textContent = registro ? "Crear cuenta" : "Entrar";
+  document.getElementById("login-ayuda").hidden = !registro;
+  document.getElementById("login-clave").autocomplete = registro ? "new-password" : "current-password";
+  mostrarErrorLogin("");
+}
+
+function mostrarLogin(mensaje) {
+  datos = { materias: [], actividades: [], resumenes: [] };
+  document.getElementById("contenido").hidden = true;
+  document.getElementById("pie").hidden = true;
+  document.getElementById("acciones").hidden = true;
+  modalAyuda.hidden = true;
+  pantallaLogin.hidden = false;
+  mostrarErrorLogin(mensaje || "");
+  document.getElementById("login-usuario").focus();
+}
+
+async function iniciarApp(usuario) {
+  document.getElementById("usuario-actual").textContent = `☕ ${usuario}`;
+  pantallaLogin.hidden = true;
+  document.getElementById("contenido").hidden = false;
+  document.getElementById("pie").hidden = false;
+  document.getElementById("acciones").hidden = false;
+  await recargar();
+  if (!ayudaOculta()) abrirAyuda();
+}
+
+document.getElementById("tab-entrar").addEventListener("click", () => elegirModo(false));
+document.getElementById("tab-registro").addEventListener("click", () => elegirModo(true));
+
+document.getElementById("form-login").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.target;
+  const usuario = document.getElementById("login-usuario").value.trim();
+  const clave = document.getElementById("login-clave").value;
+  try {
+    const respuesta = modoRegistro ? await api.registro(usuario, clave) : await api.login(usuario, clave);
+    form.reset();
+    await iniciarApp(respuesta.usuario);
+  } catch (err) {
+    mostrarErrorLogin(err.message);
+  }
+});
+
+document.getElementById("btn-salir").addEventListener("click", async () => {
+  try { await api.salir(); } catch {}
+  elegirModo(false);
+  mostrarLogin("");
+});
+
+(async () => {
+  try {
+    const sesion = await api.yo();
+    if (sesion) await iniciarApp(sesion.usuario);
+    else mostrarLogin("");
+  } catch (e) {
+    mostrarLogin(e.message);
+  }
+})();
