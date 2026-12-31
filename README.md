@@ -2,7 +2,7 @@
 
 An academic tracker that answers three questions: what is due, how am I doing in each course, and what grade do I still need to pass.
 
-**Live demo:** [LIVE URL]
+**Live demo:** https://tablero-academico.onrender.com
 
 > The first visit after a period of inactivity can take up to a minute, because the free hosting instance goes to sleep when nobody is using it.
 
