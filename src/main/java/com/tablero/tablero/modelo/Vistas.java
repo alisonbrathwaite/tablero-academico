@@ -16,5 +16,5 @@ public class Vistas {
                                  ResumenAsistencia asistencia, List<ClaseDto> clases) {}
 
     public record Datos(List<Materia> materias, List<Actividad> actividades,
-                        List<ResumenMateria> resumenes) {}
+                        List<ResumenMateria> resumenes, List<Adjunto> adjuntos) {}
 }

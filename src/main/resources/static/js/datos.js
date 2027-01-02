@@ -55,7 +55,13 @@ const api = {
   crearActividad: actividad => llamar("/actividades", enviar("POST", actividad)),
   cambiarEstado: (id, estado) => llamar(`/actividades/${id}/estado?estado=${estado}`, { method: "PUT" }),
   calificar: (id, valor) => llamar(`/actividades/${id}/nota?valor=${valor}`, { method: "PUT" }),
-  borrarActividad: id => llamar(`/actividades/${id}`, { method: "DELETE" })
+  borrarActividad: id => llamar(`/actividades/${id}`, { method: "DELETE" }),
+  subirAdjunto: (actividadId, archivo) => {
+    const formulario = new FormData();
+    formulario.append("archivo", archivo);
+    return llamar(`/actividades/${actividadId}/adjuntos`, { method: "POST", body: formulario });
+  },
+  borrarAdjunto: id => llamar(`/adjuntos/${id}`, { method: "DELETE" })
 };
 
 function exportar(datos) {

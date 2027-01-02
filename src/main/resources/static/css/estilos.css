@@ -302,3 +302,13 @@ button.clase.sin-clase { background: #ece4d9; color: var(--suave); text-decorati
   font-weight: 600;
   font-size: 0.9rem;
 }
+
+.trabajo { padding: 0.8rem 0; border-bottom: 2px dashed var(--borde); }
+.trabajo:last-child { border-bottom: none; }
+.trabajo-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.trabajo-cabecera strong { color: var(--cafe); }
+.trabajo-cabecera span { display: block; font-size: 0.9rem; color: var(--suave); }
+.archivos { list-style: none; margin: 0.6rem 0 0; padding: 0; display: grid; gap: 0.4rem; }
+.archivos li { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.archivos a { color: var(--cafe-medio); font-weight: 600; word-break: break-all; }
+.archivos span { font-size: 0.85rem; color: var(--suave); }

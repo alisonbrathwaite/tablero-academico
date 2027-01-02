@@ -28,12 +28,14 @@ public class TableroService {
     private final MateriaRepository materias;
     private final ActividadRepository actividades;
     private final CalculoService calculo;
+    private final AdjuntoService adjuntos;
 
     public TableroService(MateriaRepository materias, ActividadRepository actividades,
-                          CalculoService calculo) {
+                          CalculoService calculo, AdjuntoService adjuntos) {
         this.materias = materias;
         this.actividades = actividades;
         this.calculo = calculo;
+        this.adjuntos = adjuntos;
     }
 
     @Transactional(readOnly = true)
@@ -47,7 +49,7 @@ public class TableroService {
                         .sorted(Comparator.comparing(Actividad::getId)).toList();
         List<ResumenMateria> resumenes = listaMaterias.stream()
                 .map(m -> calculo.resumenMateria(m, listaActividades)).toList();
-        return new Datos(listaMaterias, listaActividades, resumenes);
+        return new Datos(listaMaterias, listaActividades, resumenes, adjuntos.listar(usuarioId));
     }
 
     @Transactional
@@ -107,6 +109,8 @@ public class TableroService {
     @Transactional
     public void borrarMateria(Long id, Long usuarioId) {
         buscarMateria(id, usuarioId);
+        adjuntos.borrarDeActividades(
+                actividades.findByMateriaId(id).stream().map(Actividad::getId).toList());
         actividades.deleteByMateriaId(id);
         materias.deleteById(id);
     }
@@ -224,6 +228,7 @@ public class TableroService {
     @Transactional
     public void borrarActividad(Long id, Long usuarioId) {
         buscarActividad(id, usuarioId);
+        adjuntos.borrarDeActividades(List.of(id));
         actividades.deleteById(id);
     }
 

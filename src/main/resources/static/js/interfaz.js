@@ -55,6 +55,7 @@ function pintar() {
   pintarSelectMaterias();
   pintarSelectTipos();
   pintarPendientes();
+  pintarPortafolio();
   pintarAsistencia();
   pintarResumen();
 }
@@ -421,3 +422,76 @@ document.getElementById("btn-salir").addEventListener("click", async () => {
     mostrarLogin(e.message);
   }
 })();
+
+const ORDEN_TIPOS = { parcial: 1, tarea: 2, proyecto: 3, semestral: 4 };
+
+function tamanoLegible(bytes) {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function pintarPortafolio() {
+  const seccion = document.getElementById("seccion-portafolio");
+  seccion.hidden = !datos.materias.length;
+  if (!datos.materias.length) return;
+
+  const select = document.getElementById("portafolio-materia");
+  const actual = select.value;
+  select.innerHTML = datos.materias.map(m => `<option value="${m.id}">${escapar(m.nombre)}</option>`).join("");
+  if (actual && datos.materias.some(m => String(m.id) === actual)) select.value = actual;
+
+  const materiaId = Number(select.value);
+  const adjuntos = datos.adjuntos || [];
+  const lista = datos.actividades
+    .filter(a => a.materiaId === materiaId)
+    .sort((a, b) => (ORDEN_TIPOS[a.tipo] || 9) - (ORDEN_TIPOS[b.tipo] || 9) || new Date(a.entrega) - new Date(b.entrega));
+
+  const contenedor = document.getElementById("portafolio-lista");
+  if (!lista.length) {
+    contenedor.innerHTML = "<p>Esta materia todavía no tiene actividades.</p>";
+    return;
+  }
+
+  contenedor.innerHTML = lista.map(a => {
+    const archivos = adjuntos.filter(x => x.actividadId === a.id);
+    const nota = a.estado === "calificada" ? ` · Nota: ${a.nota}` : "";
+    return `
+      <div class="trabajo">
+        <div class="trabajo-cabecera">
+          <div>
+            <strong>${escapar(a.nombre)}</strong>
+            <span>${nombreTipo(a.tipo)} · ${a.entrega}${nota}</span>
+          </div>
+          <label class="boton">Adjuntar
+            <input type="file" class="subir-adjunto" data-id="${a.id}" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" hidden>
+          </label>
+        </div>
+        ${archivos.length
+          ? `<ul class="archivos">${archivos.map(x => `
+              <li>
+                <a href="/api/adjuntos/${x.id}">${escapar(x.nombre)}</a>
+                <span>${tamanoLegible(x.tamano)}</span>
+                <button class="suave" data-accion="borrar-adjunto" data-id="${x.id}">Quitar</button>
+              </li>`).join("")}</ul>`
+          : `<p class="ayuda">Sin archivos adjuntos.</p>`}
+      </div>`;
+  }).join("");
+}
+
+document.getElementById("portafolio-materia").addEventListener("change", pintarPortafolio);
+
+document.addEventListener("change", e => {
+  const entrada = e.target.closest("input.subir-adjunto");
+  if (!entrada || !entrada.files.length) return;
+  const archivo = entrada.files[0];
+  const id = Number(entrada.dataset.id);
+  entrada.value = "";
+  ejecutar(() => api.subirAdjunto(id, archivo));
+});
+
+document.addEventListener("click", e => {
+  const boton = e.target.closest("button[data-accion='borrar-adjunto']");
+  if (!boton) return;
+  if (!confirm("¿Quitar este archivo?")) return;
+  ejecutar(() => api.borrarAdjunto(Number(boton.dataset.id)));
+});
